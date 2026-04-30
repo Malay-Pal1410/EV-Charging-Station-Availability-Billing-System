@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Bookings | EV Charging Data Portal{% endblock %}
+
+{% block content %}
+  <section class="panel-card page-intro">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">Database Table</p>
+        <h1>{{ page_title }}</h1>
+        <p>{{ page_description }}</p>
+      </div>
+      <div class="header-actions">
+        <span class="pill">{{ row_count }} rows</span>
+        <a class="button button-primary" href="{{ url_for('add_booking') }}">Add booking</a>
+      </div>
+    </div>
+  </section>
+
+  {% if success_message %}
+    <section class="message-card success-card">
+      <p>{{ success_message }}</p>
+    </section>
+  {% endif %}
+
+  {% if db_error %}
+    <section class="message-card error-card">
+      <h2>Unable to load booking data</h2>
+      <p>{{ db_error }}</p>
+    </section>
+  {% else %}
+    <section class="panel-card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              {% for column in columns %}
+                <th>{{ column.replace('_', ' ') }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+              <tr>
+                {% for column in columns %}
+                  <td>{{ row[column] }}</td>
+                {% endfor %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if not rows %}
+        <p class="empty-state">No bookings are stored in the database yet.</p>
+      {% endif %}
+    </section>
+  {% endif %}
+{% endblock %}

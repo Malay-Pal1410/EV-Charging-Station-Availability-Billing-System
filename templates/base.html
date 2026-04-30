@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}EV Charging Data Portal{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="brand-block">
+        <p class="eyebrow">Database Showcase</p>
+        <a class="brand" href="{{ url_for('home') }}">EV Charging Data Portal</a>
+      </div>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="{{ url_for('home') }}" class="{% if request.endpoint == 'home' %}active{% endif %}">Dashboard</a>
+        <a href="{{ url_for('stations') }}" class="{% if request.endpoint == 'stations' %}active{% endif %}">Stations</a>
+        <a href="{{ url_for('slots') }}" class="{% if request.endpoint == 'slots' %}active{% endif %}">Slots</a>
+        <a href="{{ url_for('bookings') }}" class="{% if request.endpoint == 'bookings' %}active{% endif %}">Bookings</a>
+        <a href="{{ url_for('sessions') }}" class="{% if request.endpoint == 'sessions' %}active{% endif %}">Sessions</a>
+        <a href="{{ url_for('billing') }}" class="{% if request.endpoint == 'billing' %}active{% endif %}">Billing</a>
+        <a href="{{ url_for('add_booking') }}" class="{% if request.endpoint == 'add_booking' %}active{% endif %}">Add Booking</a>
+      </nav>
+    </header>
+
+    <main class="page-content">
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+      <p>Live MySQL records for the EV charging management project.</p>
+    </footer>
+  </div>
+</body>
+</html>

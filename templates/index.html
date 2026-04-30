@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | EV Charging Data Portal{% endblock %}
+
+{% block content %}
+  <section class="hero-panel">
+    <div>
+      <p class="eyebrow">Presentation Website</p>
+      <h1>Turn your EV charging database into a clean, demo-ready website.</h1>
+      <p class="hero-copy">
+        This dashboard presents the key tables from your EV charging system and highlights live activity from users, stations, bookings, and billing.
+      </p>
+    </div>
+    <div class="hero-actions">
+      <a class="button button-primary" href="{{ url_for('stations') }}">Explore Stations</a>
+      <a class="button button-secondary" href="{{ url_for('add_booking') }}">Create Booking</a>
+    </div>
+  </section>
+
+  {% if db_error %}
+    <section class="message-card error-card">
+      <h2>Database connection issue</h2>
+      <p>{{ db_error }}</p>
+      <p>Check your MySQL server and the connection values in <code>DB_HOST</code>, <code>DB_USER</code>, <code>DB_PASSWORD</code>, and <code>DB_NAME</code>.</p>
+    </section>
+  {% else %}
+    <section class="stats-grid">
+      {% for stat in stats %}
+        <article class="stat-card">
+          <p class="stat-label">{{ stat.label }}</p>
+          <p class="stat-value">{{ stat.value }}</p>
+        </article>
+      {% endfor %}
+    </section>
+
+    <section class="split-layout">
+      <article class="panel-card">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Latest Activity</p>
+            <h2>Recent bookings</h2>
+          </div>
+          <a class="text-link" href="{{ url_for('bookings') }}">See all bookings</a>
+        </div>
+        {% if recent_bookings %}
+          <div class="table-wrap compact-table">
+            <table>
+              <thead>
+                <tr>
+                  {% for column in booking_columns %}
+                    <th>{{ column.replace('_', ' ') }}</th>
+                  {% endfor %}
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in recent_bookings %}
+                  <tr>
+                    {% for column in booking_columns %}
+                      <td>{{ row[column] }}</td>
+                    {% endfor %}
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="empty-state">No bookings are available yet.</p>
+        {% endif %}
+      </article>
+
+      <article class="panel-card accent-panel">
+        <p class="eyebrow">What this shows</p>
+        <h2>A project website, not just raw tables.</h2>
+        <p>
+          The layout is designed for presentation: a dashboard up front, focused data pages for each table, and a simple booking form to demonstrate that the database is active.
+        </p>
+      </article>
+    </section>
+
+    <section class="panel-card">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Users Table</p>
+          <h2>Registered EV users</h2>
+        </div>
+        <span class="pill">{{ users|length }} rows</span>
+      </div>
+
+      {% if users %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                {% for column in user_columns %}
+                  <th>{{ column.replace('_', ' ') }}</th>
+                {% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in users %}
+                <tr>
+                  {% for column in user_columns %}
+                    <td>{{ row[column] }}</td>
+                  {% endfor %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="empty-state">No user records are available yet.</p>
+      {% endif %}
+    </section>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Add Booking | EV Charging Data Portal{% endblock %}
+
+{% block content %}
+  <section class="panel-card form-shell">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">Demo Action</p>
+        <h1>Create a booking</h1>
+        <p>Add a new booking record directly from the website to demonstrate live database interaction.</p>
+      </div>
+    </div>
+
+    {% if form_error %}
+      <div class="message-card error-card">
+        <p>{{ form_error }}</p>
+        {% if db_error %}
+          <p>{{ db_error }}</p>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <form action="{{ url_for('insert_booking') }}" method="post" class="booking-form">
+      <label for="user_id">User ID</label>
+      <input
+        id="user_id"
+        name="user_id"
+        type="number"
+        min="1"
+        placeholder="e.g. 1"
+        value="{{ form_data.get('user_id', '') }}"
+        required
+      >
+
+      <label for="station_id">Station ID</label>
+      <input
+        id="station_id"
+        name="station_id"
+        type="number"
+        min="1"
+        placeholder="e.g. 101"
+        value="{{ form_data.get('station_id', '') }}"
+        required
+      >
+
+      <label for="booking_time">Booking time</label>
+      <input
+        id="booking_time"
+        name="booking_time"
+        type="datetime-local"
+        value="{{ form_data.get('booking_time', '') }}"
+        required
+      >
+
+      <div class="form-actions">
+        <button class="button button-primary" type="submit">Save booking</button>
+        <a class="button button-secondary" href="{{ url_for('bookings') }}">View bookings</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}
