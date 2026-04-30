@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Cities | EV Charging Data Portal{% endblock %}
+
+{% block content %}
+  <section class="panel-card page-intro">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">Database Table</p>
+        <h1>{{ page_title }}</h1>
+        <p>{{ page_description }}</p>
+      </div>
+      <span class="pill">{{ row_count }} rows</span>
+    </div>
+  </section>
+
+  {% if db_error %}
+    <section class="message-card error-card">
+      <h2>Unable to load city data</h2>
+      <p>{{ db_error }}</p>
+    </section>
+  {% else %}
+    <section class="panel-card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              {% for column in columns %}
+                <th>{{ column.replace('_', ' ') }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+              <tr>
+                {% for column in columns %}
+                  <td>{{ row[column] }}</td>
+                {% endfor %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if not rows %}
+        <p class="empty-state">No cities are stored in the database yet.</p>
+      {% endif %}
+    </section>
+  {% endif %}
+{% endblock %}

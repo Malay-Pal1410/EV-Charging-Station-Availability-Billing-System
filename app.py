@@ -79,6 +79,14 @@ def format_booking_time(raw_value):
     return parsed.strftime("%Y-%m-%d %H:%M:%S")
 
 
+def get_next_booking_id():
+    row = run_query(
+        "SELECT COALESCE(MAX(Booking_ID), 0) + 1 AS next_booking_id FROM Booking",
+        fetchone=True,
+    )
+    return row["next_booking_id"] if row else 1
+
+
 @app.route("/")
 def home():
     stats = []
@@ -91,6 +99,7 @@ def home():
     try:
         stats = [
             {"label": "Registered Users", "value": fetch_count("users")},
+            {"label": "Cities Covered", "value": fetch_count("City")},
             {"label": "Charging Stations", "value": fetch_count("Charging_Station")},
             {"label": "Charging Slots", "value": fetch_count("Charging_Slots")},
             {"label": "Bookings Logged", "value": fetch_count("Booking")},
@@ -150,6 +159,35 @@ def stations():
         "stations.html",
         page_title="Charging Stations",
         page_description="Browse the live charging-station records stored in the MySQL database.",
+        rows=rows,
+        columns=columns,
+        row_count=len(rows),
+        db_error=db_error,
+    )
+
+
+@app.route("/cities")
+def cities():
+    rows = []
+    columns = ["City_ID", "City_Name", "State"]
+    db_error = None
+
+    try:
+        rows = run_query(
+            """
+            SELECT City_ID, City_Name, State
+            FROM City
+            ORDER BY City_ID
+            """
+        )
+        columns = get_columns(rows, columns)
+    except Error as exc:
+        db_error = str(exc)
+
+    return render_template(
+        "cities.html",
+        page_title="Cities",
+        page_description="Browse the cities currently linked to your EV charging platform.",
         rows=rows,
         columns=columns,
         row_count=len(rows),
@@ -284,12 +322,31 @@ def insert_booking():
             commit=True,
         )
     except Error as exc:
-        return render_template(
-            "add_booking.html",
-            form_data=form_data,
-            form_error="The booking could not be saved.",
-            db_error=str(exc),
-        )
+        if getattr(exc, "errno", None) == 1364:
+            try:
+                booking_id = get_next_booking_id()
+                run_query(
+                    """
+                    INSERT INTO Booking (Booking_ID, User_ID, Station_ID, Booking_Time)
+                    VALUES (%s, %s, %s, %s)
+                    """,
+                    (booking_id, form_data["user_id"], form_data["station_id"], booking_time),
+                    commit=True,
+                )
+            except Error as inner_exc:
+                return render_template(
+                    "add_booking.html",
+                    form_data=form_data,
+                    form_error="The booking could not be saved.",
+                    db_error=str(inner_exc),
+                )
+        else:
+            return render_template(
+                "add_booking.html",
+                form_data=form_data,
+                form_error="The booking could not be saved.",
+                db_error=str(exc),
+            )
 
     return redirect(url_for("bookings", status="created"))
 
